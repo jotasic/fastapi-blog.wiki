@@ -82,13 +82,45 @@ select(PostComment).options(joinedload(PostComment.post).load_only(Post.short_id
 - 쿼리문 최적화를 위해 쿼리문 당 스키마를 만들 수 있지만 생산성 측면에서 고려해야됨
 - 쿼리문 & 스키마 둘 중에 한개만 변경되도 n+1 문제가 발생할 수 있으므로 테스트 코드의 중요성이 높음
 
+
 ### 적용 방안
 - 공통 read 스키마를 만들고 상속하는 형태로 정의
 - 공통 read 스키마에는 nested 구조가 아니도록 설계
 - API 응답을 위한 스키마는 API 당 1개를 만들고 공통 쿼리문에 대한 DTO 생성 후 DTO에서 API 응답 스키마로 변환해서 사용할 수 있도록 설계
 
 
-### 참고 사용 모델 및 스키마
+#### 참고1 : nested class 정의 관련 고민
+ - 만약 nested class 내에서 원하는 데이터가 다를 시 이름 중복 이슈는 어떻게 해결할 것인가에 대한 고민
+ - 이름 중복이 발생할 수 있으므로 nested class를 생성해서 정의한다.
+  - 장점
+    - 해당 스키마의 구조를 한 눈에 볼수 있다.
+    - 이름 중복 이슈를 해결할 수 있다.
+        -  예를 들어 post에서 가져올 user의 정보와 comment에서 가져와야될 user의 정보가 다를 수 있다.
+        - 이럴경우 따로 정의해야되는데, nested class 구조가 아니면 이름 중복을 피하기 위해서 클래스 명이 길어 질 수 있다.
+  - 참고 : pydantic 공식문서에는 해당 방법이 없으므로 올바는 방법인지 검증 할 수 없다.
+    - 관련 공식문서를 class를 한개씩 정의한 후 합치는 방식 (https://docs.pydantic.dev/latest/concepts/models/#nested-attributes)
+```python
+from pydantic import BaseModel, ConfigDict
+
+
+class PostCommentListRead(BaseModel):
+    class UserSimpleRead(BaseModel):
+        nickname: str
+        model_config = ConfigDict(from_attributes=True)
+
+    class PostSimpleRead(BaseModel):
+        short_id: str
+        model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    comment: str
+    created_at: datetime
+
+    user: UserSimpleRead
+    post: PostSimpleRead
+```
+
+### 참고2 사용 모델 및 스키마
 
 
 ```python
@@ -151,40 +183,4 @@ class PostComment(SoftDeleteMixin, TimestampMixin, BaseModel):
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
     user: Mapped[User] = relationship(back_populates="comments")
 
-```
-
-
-## 선택적 select 관련 pydantic 모델생성
-- select에서 join 시 원하는 데이터만 가져오고 싶어도 스키마로 변환시 스키마의 정의된 값이 select에 없으면 해당 값을 가져오기 위해 n+1 문제가 발생할 수 있다.
-
-### 해결방안 - 전용 모델을 만든다.
-
-#### 방법 nested class 정의 한다.
- - 이름 중복이 발생할 수 있으므로 nested class를 생성해서 정의한다.
-  - 장점
-    - 해당 스키마의 구조를 한 눈에 볼수 있다.
-    - 이름 중복 이슈를 해결할 수 있다.
-        -  예를 들어 post에서 가져올 user의 정보와 comment에서 가져와야될 user의 정보가 다를 수 있다.
-        - 이럴경우 따로 정의해야되는데, nested class 구조가 아니면 이름 중복을 피하기 위해서 클래스 명이 길어 질 수 있다.
-  - 단점 : pydantic 공식문서에는 해당 방법이 없으므로 올바는 방법인지 검증 할 수 없다.
-    - 관련 공식문서를 class를 한개씩 정의한 후 합치는 방식 (https://docs.pydantic.dev/latest/concepts/models/#nested-attributes)
-```python
-from pydantic import BaseModel, ConfigDict
-
-
-class PostCommentListRead(BaseModel):
-    class UserSimpleRead(BaseModel):
-        nickname: str
-        model_config = ConfigDict(from_attributes=True)
-
-    class PostSimpleRead(BaseModel):
-        short_id: str
-        model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    comment: str
-    created_at: datetime
-
-    user: UserSimpleRead
-    post: PostSimpleRead
 ```
