@@ -113,8 +113,6 @@ def setup_logging() -> None:
                     "()": structlog.stdlib.ProcessorFormatter,
                     "processors": [
                         structlog.stdlib.ProcessorFormatter.remove_processors_meta,
-                        # 콘솔에서는 예외를 줄글로 보는게 편하므로 여기서 변환
-                        structlog.processors.format_exc_info,
                         structlog.processors.EventRenamer(message_key),
                         structlog.dev.ConsoleRenderer(colors=True, event_key=message_key),
                     ],
@@ -229,3 +227,16 @@ except ZeroDivisionError:
 
 ## 6. 추가 고려사항
 1. 프로덕션 환경에서 Uvicorn 로그에도 적용되도록 개선해야됨
+
+
+
+
+
+
+
+# 추가사항
+21.2.0 버전 이후로 ConsoleRenderer가 스스로 예외를 처리하므로 `structlog.processors.format_exc_info` 를 같이 쓰지말라고 함
+
+Changed in version 21.2.0: [ConsoleRenderer](https://www.structlog.org/en/stable/api.html#structlog.dev.ConsoleRenderer) 
+now handles the exc_info event dict key itself. Do not use the [structlog.processors.format_exc_info](https://www.structlog.org/en/stable/api.html#structlog.processors.format_exc_info) processor together with
+[ConsoleRenderer](https://www.structlog.org/en/stable/api.html#structlog.dev.ConsoleRenderer) anymore! It will keep working, but you can’t have customize exception formatting and a warning will be raised if you ask for it.
