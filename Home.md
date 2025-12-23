@@ -6,4 +6,4 @@
 
 
 # 학습
-- [structlog] (https://github.com/jotasic/fastapi-blog/wiki/structlog-%EC%9D%B4%ED%95%B4-%EB%B0%8F-%EC%84%B8%ED%8C%85-%EA%B3%BC%EC%A0%95)
+- [structlog 이해 및 세팅 과정](https://github.com/jotasic/fastapi-blog/wiki/structlog-%EC%9D%B4%ED%95%B4-%EB%B0%8F-%EC%84%B8%ED%8C%85-%EA%B3%BC%EC%A0%95)
