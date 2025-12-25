@@ -2,6 +2,7 @@
 
 ## 1. 기본 아키텍처: 메인 스레드와 스레드 풀
 - FastAPI 프로세스 내부의 작업 처리
+- Dependency도 동일하게 작동함
 
 ```mermaid
 graph TD
@@ -88,7 +89,7 @@ sequenceDiagram
     EventLoop-->>ClientB: Response (Delayed)
 ```
 
-## 5. 해결책: 하이브리드 패턴 (run_in_threadpool)
+## 5. 해결책 :run_in_threadpool
 async def 내부에서도 동기 함수는 스레드 풀로 보내서 메인 스레드의 Non-blocking 상태를 유지하도록 한다.
 
 ```mermaid
@@ -220,7 +221,7 @@ flowchart TD
     ProcessZone ---> Response
 ```
 
-## 6. 동작 흐름 상세
+## 6. 정리
 ### API 호출 시 흐름
 
 - 동기 API : Main Thread --> Thread Pool --> Main Thread
@@ -276,8 +277,7 @@ graph TD
     MainThread =====> Response[응답]
 ```
 
-
-## 7. 정리
+## 7. 기타사항
 
 ### 1. 왜 메인 스레드만 Async(비동기) 처리를 하는가?
 - 이유: "기다리는 시간"을 "일하는 시간"으로 바꾸기 위해서
@@ -355,6 +355,7 @@ flowchart TB
 ## FastAPI의 동기/비동기 처리 메커니즘
 * **내용:** `def` 엔드포인트는 외부 스레드풀(External Threadpool)에서 실행되고, `async def`는 메인 이벤트 루프에서 실행됨을 설명한 FastAPI 공식 문서. 동기 DB를 사용해도 서버가 멈추지 않는 이유가 명시되어 있다.
 * **링크:** [FastAPI Docs - Path Operation Configuration](https://fastapi.tiangolo.com/async/#path-operation-configurations)
+* **링크:** [dependencies - To async or not to async](https://fastapi.tiangolo.com/tutorial/dependencies/#to-async-or-not-to-async)
 
 ## 동시성(Concurrency)과 병렬성(Parallelism)
 * **내용:** 비동기 I/O가 왜 빠른지, 그리고 왜 대기 시간(Waiting Time) 관리가 중요한지를 '햄버거 가게'에 비유하여 설명한 글. 처리량(Throughput) 개념을 잡는 데 필수적이다.
