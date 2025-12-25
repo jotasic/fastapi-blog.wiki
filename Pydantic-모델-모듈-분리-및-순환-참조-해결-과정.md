@@ -22,8 +22,8 @@ class PostRead(BaseModel):
     user: User
 ```
 
-* **실패 원인:** `TYPE_CHECKING` 구문은 정적 타입 검사기(MyPy 등)를 위한 것이라 런타임에는 import가 일어나지 않았음.
-* **에러 발생:** Pydantic은 **런타임(Runtime)에 필드 타입을 분석하고 검증**해야 하는데, `Item` 클래스 정보를 런타임에 가져올 수 없어 유효성 검사 에러 또는 정의되지 않은 식별자 오류가 발생함.
+* **실패 원인:** `TYPE_CHECKING` 구문은 정적 타입 검사기를 위한 것이라 런타임에는 import가 일어나지 않았음.
+* **에러 발생:** Pydantic은 **런타임(Runtime)에 필드 타입을 분석하고 검증**해야 하는데, `UserRead` 클래스 정보를 런타임에 가져올 수 없어 유효성 검사 에러 또는 정의되지 않은 식별자 오류가 발생함.
 
 ## 4. 최종 해결: `model_rebuild()` 메서드 활용
 Pydantic v2의 지연된 타입 평가 방식인 `model_rebuild()`를 사용하여 문제를 해결함.
