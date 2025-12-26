@@ -49,7 +49,7 @@ ERROR tests/test_auth.py::test_login_user_incorrect_password - pytest.PytestRemo
 
 ```shell
 tests/test_auth.py 
-SETUP    S event_loop_policy
+SETUP    S event_loop_policy  << pytest-asyncio 도 설치되어 있어서 실행됨(anyio와 별개)
 SETUP    S init_test
 SETUP    S db_engine
 SETUP    S setup_schema (fixtures used: db_engine)
