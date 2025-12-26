@@ -89,6 +89,7 @@ sequenceDiagram
     EventLoop-->>ClientB: Response (Delayed)
 ```
 
+
 ## 5. 해결책 :run_in_threadpool
 async def 내부에서도 동기 함수는 스레드 풀로 보내서 메인 스레드의 Non-blocking 상태를 유지하도록 한다.
 
